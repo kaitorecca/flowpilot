@@ -3,7 +3,7 @@
 Recorded with Chrome DevTools screencast on the live system (fictional data). Narration and character voices are synthetic (TTS); the live-teaching AI questions are the real questions Gemini asked during the recording. A cursor overlay and captions were added for readability.
 
 ## Title
-> Every company runs on web apps nobody fully understands. FlowPilot learns them once, then guides every employee, right on their own device.
+> Every company runs on web apps that not everybody fully understands. FlowPilot learns them once, then guides every employee, right on their own device.
 
 ## Employee asks (Acme ERP, Gemini Nano on-device)
 > Meet Jordan in Sales. Booking a company car means the right menu, the vehicle policy, the cost center, and a flight number for airport trips.

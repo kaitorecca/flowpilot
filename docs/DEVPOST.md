@@ -1,6 +1,6 @@
 ## Inspiration
 
-Every company runs on web apps that nobody fully understands. An ERP has hundreds of screens and a thousand unwritten rules: *which account do I debit? which vehicle class for eight people? does this bill need CFO approval?* New hires get lost, experts become help desks, and the knowledge lives in people's heads. Generic browser agents don't know company rules; digital-adoption tools are cloud-only and priced per seat. We wanted the opposite: **teach the app once, then help every employee for free, privately, on their own device.**
+Every company runs on web apps that not everybody fully understands. An ERP has hundreds of screens and a thousand unwritten rules: *which account do I debit? which vehicle class for eight people? does this bill need CFO approval?* New hires get lost, experts become help desks, and the knowledge lives in people's heads. Generic browser agents don't know company rules; digital-adoption tools are cloud-only and priced per seat. We wanted the opposite: **teach the app once, then help every employee for free, privately, on their own device.**
 
 ## What it does
 
