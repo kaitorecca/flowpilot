@@ -1,7 +1,9 @@
 # Integration test: FlowPilot on Odoo Community (open-source ERP), local only, demo data.
 #   docker compose -f examples/odoo/docker-compose.yml up -d
 #   node scripts/inject-proxy.mjs --target http://localhost:8069 --port 8070 --tenant odoo-demo --user "Mitchell Admin"
-#   open http://localhost:8070  (login admin / admin)
+#   open http://localhost:8070  (login admin / admin — change it before exposing the app through a tunnel)
+# WARNING: the "-i …" below installs the demo modules on the FIRST run. Remove it for later runs —
+# re-running "-i base" reloads base data and resets the admin password to "admin".
 services:
   db:
     image: postgres:16
