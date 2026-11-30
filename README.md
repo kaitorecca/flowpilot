@@ -18,9 +18,10 @@ Gemini Nano** through **Firebase AI Logic hybrid inference**; the cloud is an op
 
 1. **Employee experience:** open the [demo app](https://flowpilot-hybrid-11294530.web.app) in desktop Chrome, click **Ask FlowPilot** and try the prompts in [Try it](#try-it). With Gemini Nano available you'll see the green **on-device** badge; otherwise the tenant policy *Sponsor everyone* answers from the cloud (**cloud** badge).
 2. **Admin console:** open the [console](https://flowpilot-hybrid-11294530.web.app/admin.html) and sign in with the test account
-   **username `judge@example.com` / password `FlowPilot-Judge-2026`** (a demo-only account with access to two demo tenants).
-   You can view the generated embed line and allowed domains, change the policy, upload a document, create a **teaching session** (scan / live teaching / record + interview) for the Acme demo, review drafted Flow Cards, usage and the audit log.
-3. **Enable Gemini Nano** (optional, recommended): Chrome 139+ desktop, ≥ 20 GB free disk, `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` → *Enabled*, restart, then press **Enable on-device AI** in the widget (one-time model download).
+   **username `judge@example.com` / password `FlowPilot-Judge-2026`** (a demo-only account).
+   In the **Acme demo** tenant you can view the generated embed line and allowed domains, change the policy, upload a document, create a **teaching session** (scan / live teaching / record + interview), review drafted Flow Cards, usage and the audit log.
+3. **Odoo:** the Odoo integration test is shown in the video and screenshots. The Odoo server is **not hosted** for judging, because it would need a server running at all times. The *Odoo demo* tenant in the console keeps the Flow Cards learned from the Odoo scan (read-only view); teaching sessions there need a running Odoo, so use the Acme demo tenant. Everything above runs on the two Firebase Hosting pages, which have stable URLs. To reproduce the Odoo test locally, see [`examples/odoo`](examples/odoo/docker-compose.yml) and [`scripts/inject-proxy.mjs`](scripts/inject-proxy.mjs).
+4. **Enable Gemini Nano** (optional, recommended): Chrome 139+ desktop, ≥ 20 GB free disk, `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` → *Enabled*, restart, then press **Enable on-device AI** in the widget (one-time model download).
 
 All companies, people, invoices and policies in the demo are fictional.
 
