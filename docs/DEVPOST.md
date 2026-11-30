@@ -18,7 +18,7 @@ Every company runs on web apps that nobody fully understands. An ERP has hundred
   - **Record + interview** — demonstrate once, answer Gemini's questions.
 - **Flow Card library**, **usage** (on-device share, latency, cloud spend avoided) and a **metadata-only audit log**.
 
-**It works on apps it has never seen.** With the *same embed line* we tested Odoo 18 Community (open-source ERP): the scanner found its app menus and six entry forms; then Nano ran *"Create a quotation for Deco Addict"* on-device — three menu clicks, the customer autocomplete filled, Save highlighted.
+**It works on apps it has never seen.** With the *same embed line* we tested Odoo 18 Community (open-source ERP), which forbids framing and renders its menus on demand: the scanner visited **40 screens**, mapped **62 menu entries** and drafted **16 Flow Cards** (quotations, invoices, purchase orders, employees, time off…); then Nano ran *"Create a quotation for Deco Addict"* on-device — three menu clicks, the customer autocomplete filled, Save highlighted.
 
 ## How we built it — Firebase AI Logic hybrid inference
 
