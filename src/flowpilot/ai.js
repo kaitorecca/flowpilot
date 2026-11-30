@@ -142,8 +142,10 @@ export async function cloudJSON({ prompt, schema, task, systemInstruction, parts
   });
   let res;
   const req = parts.length ? [prompt, ...parts] : prompt;
-  try { res = await make(CLOUD_MODEL).generateContent(req); }
-  catch (e) { if (!isBusy(e)) throw e; res = await make(LITE_MODEL).generateContent(req); }
+  // Bounded: a stalled request falls back to the lite model instead of hanging the learning flow.
+  const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), { timeout: true })), ms))]);
+  try { res = await within(make(CLOUD_MODEL).generateContent(req), 50000); }
+  catch (e) { if (!isBusy(e) && !e.timeout) throw e; res = await within(make(LITE_MODEL).generateContent(req), 60000); }
   const ms = Math.round(performance.now() - t0);
   stats.record({ source: InferenceSource.IN_CLOUD, ms, task });
   return { data: JSON.parse(stripFence(res.response.text())), source: InferenceSource.IN_CLOUD, ms };

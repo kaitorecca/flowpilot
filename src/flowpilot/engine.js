@@ -2,7 +2,7 @@
 // navigation selectors, derived values and validation come from the Flow Card + rule engine.
 // Safety: never submits, never touches password / payment / OTP fields, user always reviews.
 import { reveal, waitFor, isSensitive } from './dom-index.js';
-import { fillField, findSubmit, waitForIn } from './compat.js';
+import { fillField, findSubmit, waitForIn, settle } from './compat.js';
 import { ICON } from './icons.js';
 import { spotlight, tour, clear } from './spotlight.js';
 import { applyRules, validate, normalize, warnings } from './rules.js';
@@ -34,6 +34,7 @@ export async function navigate(flow, { speed = 1 } = {}) {
   }
   const first = flow.fields.find((f) => f.selector);
   if (first) await waitFor(first.selector, 8000);
+  await settle(document, { quietMs: 500, maxMs: 4000 }); // SPA forms keep initialising (defaults, onchange) after they appear
   audit('navigate', { flow: flow.id, steps: (flow.nav || []).length });
 }
 
@@ -103,7 +104,8 @@ function reviewSubmit(flow, p) {
   const notes = p.notes.length ? `<ul class="fp-notes">${p.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>` : '';
   const errs = p.errors.length ? `<div class="fp-errs">${p.errors.map((e) => `<div>${ICON.warn}${escapeHtml(e)}</div>`).join('')}</div>` : '';
   const k = flow.knowledge ? `<div class="fp-know">${ICON.info}${escapeHtml(flow.knowledge)}</div>` : '';
-  spotlight(submit, { title: 'Review, then save or submit it yourself', text: `${notes}${errs}${k}`, buttons: true });
+  // The assistant panel sits bottom-right: open the review note on the left of the button so it stays visible.
+  spotlight(submit, { title: 'Review, then save or submit it yourself', text: `${notes}${errs}${k}`, buttons: true, side: 'left', align: 'end' });
 }
 
 function optionLabel(f, v) {

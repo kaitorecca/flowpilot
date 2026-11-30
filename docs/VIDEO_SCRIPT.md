@@ -1,26 +1,35 @@
-# FlowPilot — 3-minute demo video script
+# Demo video script (≈ 2:59)
 
-Record in Chrome with Gemini Nano enabled, at 1440×900 with 125% zoom so text is readable. Keep the FlowPilot status visible (**⚡ Nano ready**).
-Before recording:
-- Clear demo state: in Admin, click **Restore examples** and **Reset counters**.
-- Pre-download the Nano model and the speech pack.
-- Have `invoice-nimbus.png` and `acme-finance-sop.md` ready to attach.
+Recorded with Chrome DevTools screencast on the live system (fictional data). Narration and character voices are synthetic (TTS); the live-teaching AI questions are the real questions Gemini asked during the recording. A cursor overlay and captions were added for readability.
 
-| Time | Screen | Voice-over (EN) |
-|---|---|---|
-| 0:00–0:15 | Acme ERP dashboard, the sidebar with dozens of menus | "Enterprise apps have hundreds of screens and unwritten rules. Which account? Which vehicle? Who approves? New employees get lost, and generic AI agents don't know your company's rules." |
-| 0:15–0:30 | Title card: *Teach once in the cloud, guide forever on-device* | "FlowPilot is a one-line plugin. Cloud Gemini learns your workflows once. Gemini Nano in Chrome guides every employee, for free and privately, using Firebase AI Logic hybrid inference." |
-| 0:30–0:55 | Widget: type *Book a car for 8 people to SEA airport tomorrow at 6:30am, flight AS 215* | "I just type what I need. Nano picks the workflow and extracts the details on my device. See the on-device badge. Company rules add the rest: 8 people means a 16-seat van, and the cost center comes from my department. It fills the form, and I always press Submit myself." |
-| 0:55–1:15 | 📎 attach the invoice, then *Record this vendor invoice* | "Got a supplier invoice? Attach the photo. Gemini Nano reads it locally: vendor, invoice number, subtotal before tax. The rules pick expense account 6100 for engineering, set the due date 30 days out, and warn that above $10,000 it needs CFO approval." |
-| 1:15–1:30 | *Book a car for 2 people to JFK airport tomorrow 7am*, then FlowPilot asks, then 🎤 say "UA 1234" | "If something's missing, FlowPilot asks, because airport trips need a flight number. I answer by voice with on-device speech recognition." |
-| 1:30–1:42 | *What is the approval limit for vendor bills?* and *Where can I see the trial balance?* | "Policy questions and navigation run on-device too." |
-| 1:42–2:15 | Admin → **Start live teaching** → share the tab → the expert talks: "The most common one is moving stock between warehouses…" → opens *New stock transfer* → the AI asks a question out loud → **Finish** → draft with 5 rules → Save | "How does it learn? Just show it, like you'd show a new colleague. I share my screen and talk. FlowPilot listens on-device, watches the screen and my clicks, reads our user manual, and asks what it can't infer. When I press Finish, cloud Gemini turns the whole session into a Flow Card with real selectors and rules." |
-| 2:15–2:20 | Quick cut: Admin → **Scan site** progress line | "It can also scan every screen and draft cards straight from your SOPs. Password forms are always skipped." |
-| 2:20–2:35 | Widget: *Move 60 units of LAP-14-I7 to the Chicago warehouse* | "Seconds later, employees use the new workflow on-device, with the approval warning built in." |
-| 2:35–2:50 | Admin: policy radios, usage bar, audit table | "The business decides: sponsor cloud fallback for older laptops with a daily cap, or show FlowPilot only on capable devices for zero cloud cost. Usage shows how much cloud spend was avoided, and the audit log never stores what employees typed." |
-| 2:50–3:00 | Architecture slide (README diagram) and URL | "The model never clicks freely. Rules are data, App Check is enforced, and nothing is submitted without you. FlowPilot: teach once, guide forever." |
+## Title
+> Every company runs on web apps nobody fully understands. FlowPilot learns them once, then guides every employee, right on their own device.
 
-**Shot tips**
-- Use the **A+ large view** once (around 1:30) to show accessibility.
-- If Nano is cold, open the widget about 10 s before recording so the warm-up finishes.
-- Never show `.env.local`, the DevTools Application tab or the gcloud console. Everything on screen should be fictional.
+## Employee asks (Acme ERP, Gemini Nano on-device)
+> Meet Jordan in Sales. Booking a company car means the right menu, the vehicle policy, the cost center, and a flight number for airport trips.
+> With FlowPilot, Jordan just asks. Gemini Nano, running on-device through Firebase AI Logic, picks the workflow and extracts the details locally. Company rules add the rest: eight people means a sixteen-seat van. FlowPilot fills the form, and Jordan reviews and submits.
+
+## Invoice photo + voice answer
+> A supplier invoice? Attach the photo. Nano reads it on the device, and the rules pick the expense account, set the due date, and flag that it needs CFO approval.
+> If something is missing, FlowPilot asks, and Jordan can simply answer by voice, with on-device speech recognition.
+
+## FlowPilot console
+> Admins work in the FlowPilot console. Each app is a tenant: FlowPilot generates the one-line embed snippet, and the widget only runs on the domains you allow. You decide who gets the assistant, and the usage panel shows most requests never touch the cloud.
+
+## Admin-only teaching session: scan an unseen app (Odoo)
+> Now the hard part: an app FlowPilot has never seen. An open-source ERP, with the same embed line. Only an admin can start a teaching session. The private link opens the app, and after one click, FlowPilot explores every menu, even dropdowns that render on demand, and reads the structure of each form, never the data.
+> Cloud Gemini drafts a Flow Card for every form it found. One click saves it.
+
+## Employee on Odoo, on-device
+> Moments later, an employee just asks. On-device, FlowPilot navigates three menus, fills the customer picker, and highlights Save.
+
+## Live teaching (voice + shared tab)
+> Some knowledge only lives in people's heads. In live teaching, the expert shares the app tab and simply talks. FlowPilot listens on-device, watches the screen, and asks questions out loud, sending one screenshot per pause instead of a costly stream.
+> Press Finish, and the whole conversation becomes draft Flow Cards.
+
+## Architecture & close
+> Learn once in the cloud. Run on every device. Built with Firebase AI Logic hybrid inference, App Check, Firestore and Authentication, and fully open source. FlowPilot.
+
+## Character lines
+- Jordan (voice answer): “UA 1234.”
+- Expert (live teaching): “The most common one is booking a company car. Up to three people get a sedan, up to six an SUV, and more than that a sixteen-seat van.”

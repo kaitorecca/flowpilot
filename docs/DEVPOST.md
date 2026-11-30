@@ -1,69 +1,61 @@
-# Devpost submission — FlowPilot
-
-**Tagline (≤200 chars):** Teach once in the cloud, guide forever on-device: a drop-in assistant that knows your company's workflows and rules, and runs on Gemini Nano in Chrome.
-
-**Category:** Best Web / Chrome App
-
-**Built with:** Firebase AI Logic (hybrid inference), Gemini Nano (Chrome Prompt API, multimodal), Gemini 3.5 Flash / Flash-Lite, Firebase App Check (reCAPTCHA Enterprise), Firebase Hosting, Chrome on-device speech recognition, JavaScript, Vite, driver.js
-
----
-
 ## Inspiration
-In our day jobs we deploy and support enterprise systems: ERPs, core banking, HR and fleet tools. New employees never know where a screen is, and even veterans forget the unwritten rules. *Which account do I debit for a service fee paid by transfer? Which vehicle class for 8 people? Does this bill need CFO approval?* Generic AI browser agents can click around, but they don't know a company's rules. Digital-adoption platforms do, but they are cloud-only and priced per seat. We wanted the knowledge of a senior colleague, delivered for free on every employee's laptop.
+
+Every company runs on web apps that nobody fully understands. An ERP has hundreds of screens and a thousand unwritten rules: *which account do I debit? which vehicle class for eight people? does this bill need CFO approval?* New hires get lost, experts become help desks, and the knowledge lives in people's heads. Generic browser agents don't know company rules; digital-adoption tools are cloud-only and priced per seat. We wanted the opposite: **teach the app once, then help every employee for free, privately, on their own device.**
 
 ## What it does
-FlowPilot is a one-line `<script>` plugin for any web app. It works in two phases:
 
-**Learn (cloud Gemini, rarely)**
-- **Live teaching:** the expert shares the screen and simply *talks*, walking through the most common workflows like they would with a new hire. FlowPilot listens with on-device speech recognition, watches the screen and the clicks, asks follow-up questions out loud, and cross-checks the user manual. At the end it drafts a Flow Card for every workflow shown.
-- The business owner uploads SOPs and manuals.
-- **Scan the site:** FlowPilot visits every menu entry in a hidden frame, finds forms nobody has taught it yet, and has Gemini draft a **Flow Card** for each one. The SOP clauses become declarative rules.
-- Or record one demonstration and let Gemini interview the expert (at most 6 questions).
+**FlowPilot is a drop-in AI co-pilot for business web apps** — one `<script>` tag.
 
-**Run (Gemini Nano, every day)**
+**Employees** just type, say, or snap what they need. *"Book a car for 8 people to SEA airport tomorrow 6:30, flight AS 215."* FlowPilot picks the workflow, extracts the details **on-device with Gemini Nano**, applies the company's rules (8 people → 16-seat van, cost center from the department), opens the right screen, fills the form, and waits for the employee to press Save. It reads **invoice photos on-device**, **asks for missing fields** ("airport trips need a flight number" — answered by voice with on-device speech recognition), answers **policy questions** offline, and never touches passwords or presses Submit.
 
-An employee types, says, or snaps a photo of what they need. Gemini Nano on the device:
-- picks the right Flow Card, or opens the right menu ("where's the trial balance?");
-- extracts the values, even from an **invoice image**;
-- answers policy questions ("what's the approval limit?").
+**Admins** use the **FlowPilot Console**, a separate app:
+- **Tenants → generated embed line → allowed domains.**
+- **Policy for weaker devices**: sponsor cloud fallback (with a daily cap), capable-devices-only (zero cloud cost), or cloud-only.
+- **Company documents** (SOPs, manuals) that Gemini turns into business rules.
+- **Admin-only teaching sessions** — private, expiring links that open the app in teaching mode:
+  - **Scan the app** — FlowPilot explores every menu (even dropdowns that render on demand), opens *New* forms, reads form *structure* (never data) and drafts a **Flow Card** per form using the SOPs.
+  - **Live teaching** — the expert shares the app tab and simply *talks*; FlowPilot listens on-device, watches one screenshot per pause and **asks follow-up questions out loud**, then drafts every workflow shown.
+  - **Record + interview** — demonstrate once, answer Gemini's questions.
+- **Flow Card library**, **usage** (on-device share, latency, cloud spend avoided) and a **metadata-only audit log**.
 
-A deterministic rule engine then:
-- derives everything else: accounts, vehicle class, due date, description format;
-- navigates, highlights and pre-fills the form;
-- asks for anything missing ("I still need the flight number");
-- spotlights **Submit**. FlowPilot never submits on its own.
+**It works on apps it has never seen.** With the *same embed line* we tested Odoo 18 Community (open-source ERP): the scanner found its app menus and six entry forms; then Nano ran *"Create a quotation for Deco Addict"* on-device — three menu clicks, the customer autocomplete filled, Save highlighted.
 
-**Admin policy for weaker devices.** The business chooses to *sponsor* cloud fallback (with a daily cap per user) or to show the assistant *only on capable devices* (zero cloud cost). A usage panel shows the on-device share and the cloud spend avoided. An audit log records metadata only.
+## How we built it — Firebase AI Logic hybrid inference
 
-## How we built it
-- **Firebase AI Logic hybrid inference** for every daily call: `getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })`. The admin policy maps to `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE` or `ONLY_IN_CLOUD`, and `inferenceSource` drives the ⚡/☁ badges and stats.
-- **Small, schema-constrained prompts that Nano handles well:** pick one of N (an enum) and fill a JSON schema generated from the Flow Card. The same schema is `responseJsonSchema` in the cloud and `responseConstraint` on device.
-- **Multimodal Nano:** `expectedInputs: [{type:'image'}]` lets it read invoices locally. We ask it to copy numbers *as printed*, with separators, and normalize them in code. That fixed a dropped-digit error we saw in testing.
-- **Token-budget routing:** oversized prompts go to the cloud, or are refused under capable-only. **Warm-up:** we pre-load Nano when the browser is idle, because the first prompt costs about 12 s and later ones about 1 s.
-- **Safety by design:** the LLM never clicks freely. Selectors and rules come from Flow Cards, and the rule engine is data-only (no `eval`), so prompt injection can't trigger arbitrary actions. Password, OTP and card fields are never read or filled. App Check is enforced with reCAPTCHA Enterprise.
-- **Ideas from open source** (re-implemented): a VOM-style semantic snapshot and observation budgets from Tencent/BrowserSkill, and indexing interactive elements as browser-use and Nanobrowser do.
-- The demo host is a fictional "Acme ERP" with 40+ screens, deployed on Firebase Hosting through its REST API.
+- **Run phase, on-device:** `getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, onDeviceParams, inCloudParams })`. Small, schema-constrained prompts (`promptOptions.responseConstraint` on Nano, `responseJsonSchema` in the cloud) classify the request, extract values, pick a menu target or answer a policy question. **Multimodal Nano** (`expectedInputs: [{type:'image'}]`) reads invoices. `response.inferenceSource` drives the on-device/cloud badge and usage metrics. An idle-time warm-up removes Nano's ~12 s cold start (warm calls ≈ 1–3 s).
+- **Policy → inference mode:** *sponsor everyone* = `PREFER_ON_DEVICE` with a per-user cloud cap; *capable devices only* = `ONLY_ON_DEVICE`; *cloud only* = `ONLY_IN_CLOUD`.
+- **Learn phase, cloud:** Gemini 3.5 Flash (Flash-Lite fallback) drafts Flow Cards from scans, live-teaching transcripts + keyframes, demonstrations and SOP PDFs.
+- **Deterministic execution:** the model never clicks freely. It only picks a Flow Card and extracts values; navigation, derived values and validation come from a declarative rule engine (map, range, const, template, addDays, requiredIf, notEqual, min/max).
+- **Cross-app compatibility layer** inspired by BrowserSkill-style agents: ARIA comboboxes, menus rendered in overlay containers, div-based forms, History-API routing, apps that forbid framing (in-tab resumable scan), stable selectors.
+- **Firebase platform:** **App Check** (reCAPTCHA Enterprise) enforced for AI Logic; **Firestore** for tenants, a public config document the widget reads, teaching sessions + results, usage and audit (with security rules); **Authentication** (Google + username/password) for the console; **Hosting** for the demo, console and the cross-origin `embed.js`.
+- Vite + vanilla JS, Blueprint.js CSS, driver.js for spotlights, Chrome's on-device Web Speech.
 
 ## Challenges we ran into
-- **Small-model behaviour.** Nano often answered "none" for "change my password". We added an on-device menu picker before any cloud call, so navigation stays at $0.
-- **Image numbers.** Nano read 150,000,000 as 1,500,000,000 when asked for digits only. Copying the number as printed fixed it (4 out of 4 runs correct).
-- **Cold start.** The first Nano prompt took about 12 s. The idle-time warm-up hides this.
-- **Live teaching without the Live API.** Streaming audio and video to the Live API costs a lot, and its WebSocket doesn't carry App Check tokens in our SDK version. So we built live teaching on turn-based multimodal calls instead: a screen keyframe and a transcript are sent only when the expert pauses, speech-to-text runs on-device, questions are read aloud with browser TTS, and the lite model keeps turns low-latency.
-- **LLM-authored rules.** Drafts missed thresholds or wrote "today" literally. We tightened the prompt ("every numbered SOP item becomes a rule") and added a `{today}` token and an `addDays` rule type.
-- **Setup:** Nano needs 20 GB free disk space, and Chrome throttles timers in hidden windows. Both are now documented.
+
+- **Small model, big app:** Nano can't see 40 screens. We moved knowledge into Flow Cards and rules, kept prompts tiny and schema-constrained, and added an on-device menu picker before any cloud fallback.
+- **Cold start:** the first Nano prompt took ~12 s; an idle-time warm-up fixed it.
+- **Real apps are messy:** menus that don't exist until opened, forms without `<form>`, autocomplete pickers, locale date pickers, `X-Frame-Options: DENY`. Odoo broke every assumption our demo app made — which is exactly why we built the compatibility layer.
+- **Live teaching without the Live API:** continuous audio/video streaming is costly and its WebSocket doesn't carry the App Check token in this SDK version, so we built a turn-based loop: on-device speech-to-text, one keyframe per pause, spoken questions via TTS.
+- **Trust:** only admins can teach (expiring session links), the widget runs only on allowed domains, what widgets read contains no personal data, and the audit log never stores what users typed.
 
 ## Accomplishments that we're proud of
-- In testing on Chrome 158 with Nano, every daily flow runs **⚡ on-device**: car booking, journal entry, vendor bill from a photo, leave request, policy Q&A and navigation, at about 1–5 s each.
-- We go **from an SOP to a working on-device workflow in about a minute**: scan, draft (about 20 s in the cloud), save, use.
-- A clear business model: **the site owner pays once to learn, and guidance is free forever after.**
+
+- **91% of requests answered on-device** in our test runs; each costs $0.
+- The same embed line works on a fictional ERP and on a real open-source ERP it had never seen.
+- A full product, not a demo script: console, tenants, policies, teaching, library, usage, audit.
 
 ## What we learned
-On-device models shine when the task is shaped for them: enum choices, schema filling and short contexts. Keep the "knowledge" in data (Flow Cards) and use the cloud model to *write* that data.
+
+Hybrid inference changes the economics: put the *smart, rare* work (learning) in the cloud and the *frequent, simple* work (choosing and extracting) on the device. With good structure (Flow Cards + rules), a small on-device model is enough for daily work.
 
 ## What's next for FlowPilot
-- Export Flow Cards as **WebMCP** tools, so Gemini in Chrome and other agents inherit the same rules.
-- A Chrome extension for apps you can't modify.
-- A Firestore-backed library with approval workflows.
-- More languages as Nano's supported languages grow.
 
-**Try it:** https://flowpilot-hybrid-11294530.web.app (fictional data; Chrome with Gemini Nano shows ⚡ on-device)
+WebMCP export so Gemini in Chrome and other agents inherit the same business rules; a Chrome extension for apps whose code can't be changed; server-side domain enforcement; Flow Card versioning and approvals; more languages as Gemini Nano expands.
+
+## Try it
+
+- Demo app (fictional Acme ERP): https://flowpilot-hybrid-11294530.web.app
+- Console: https://flowpilot-hybrid-11294530.web.app/admin.html — test account `judge@example.com` / `FlowPilot-Judge-2026`
+- Code (AGPL-3.0): https://github.com/kaitorecca/flowpilot
+
+*All companies, people, invoices and policies in the demo are fictional. Built during the hackathon with the help of AI coding assistants.*

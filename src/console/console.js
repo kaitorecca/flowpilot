@@ -237,7 +237,7 @@ async function openTenant(id) {
   const links = [...main.querySelectorAll('.fc-side .bp6-menu-item')];
   const mark = () => { let cur = links[0]; for (const a of links) { const sec = $(a.getAttribute('href')); if (sec && sec.getBoundingClientRect().top < 140) cur = a; } links.forEach((a) => a.classList.toggle('fc-active', a === cur)); };
   window.onscroll = mark; mark();
-  bindPolicy(); bindOverview(); drawDocs(); drawFlows(); drawUsage(); drawAudit(); bindLearn();
+  bindPolicy(); bindOverview(); drawDocs(); drawFlows(); drawUsage(); drawAudit(); bindLearn(); restoreSession();
 }
 
 // ------------------------------------------------------------------ policy / usage / audit
@@ -352,6 +352,11 @@ async function startSession(mode) {
   target.searchParams.set('fp_session', id);
   session = { id, mode, link: target.href, expiresAt: Date.now() + ttl * 60_000 };
   seen = new Set();
+  try { sessionStorage.setItem(`fc.session.${current.id}`, JSON.stringify(session)); } catch {}
+  showSession(mode);
+}
+
+function showSession(mode) {
   const box = $('.fc-session'); box.hidden = false;
   box.innerHTML = `<div class="bp6-callout bp6-intent-primary">
       <h5 class="bp6-heading">${icon('time')} ${esc({ scan: 'Scan', live: 'Live teaching', record: 'Recording' }[mode])} session · valid until ${new Date(session.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</h5>
@@ -363,6 +368,18 @@ async function startSession(mode) {
   if (mode === 'record') { $('.fc-interview').hidden = false; recording = null; }
   progress('Waiting for the app tab… (sign in to the app there if asked, then press <b>Start</b> on the FlowPilot banner)');
   stopPolling(); poll = setInterval(pollResults, 3000);
+}
+
+/** After a console reload, pick up the tenant's last session (results live in Firestore). */
+function restoreSession() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(`fc.session.${current.id}`) || 'null');
+    if (!s || Date.now() > s.expiresAt + 3600_000) return;
+    session = s; seen = new Set(); showSession(s.mode);
+    if (s.mode === 'record') $('.fc-interview').hidden = false;
+    progress('Resumed the last teaching session…');
+    stopPolling(); poll = setInterval(pollResults, 3000); pollResults();
+  } catch { /* ignore */ }
 }
 function stopPolling() { clearInterval(poll); poll = null; }
 
@@ -380,13 +397,21 @@ async function pollResults() {
       stopPolling();
       progress(`Visited <b>${d.visited}</b> screens${d.mode === 'tab' ? ' (in the app tab — it forbids framing)' : ''} · menu map <b>${d.siteMap.length}</b> entries · found <b>${d.forms.length}</b> new form(s)${d.skipped.length ? ` · skipped ${d.skipped.length}` : ''}`);
       await saveTenant(current.id, { siteMap: d.siteMap }); current.siteMap = d.siteMap;
-      for (const form of d.forms) {
-        const card = document.createElement('div'); card.className = 'bp6-card fc-draft';
-        card.innerHTML = `<b>${esc(form.title)}</b> <span class="bp6-text-muted">${esc(form.path)} · ${form.fields.length} fields — drafting with cloud Gemini${docsCache.length ? ` + ${docsCache.length} document(s)` : ''}…</span>`;
-        $('.fc-drafts').prepend(card);
-        try { const { flow, ms } = await draftFromForm({ form, docs: docsCache }); card.remove(); draftCard(flow, `· ${form.path} · ${ms} ms`); }
-        catch (err) { card.innerHTML += `<div class="bp6-text-danger">${esc(err.message)}</div>`; }
-      }
+      const queue = [...d.forms];
+      const worker = async () => {
+        for (let form = queue.shift(); form; form = queue.shift()) {
+          const card = document.createElement('div'); card.className = 'bp6-card fc-draft';
+          card.innerHTML = `<b>${esc(form.title)}</b> <span class="bp6-text-muted">${esc(form.path)} · ${form.fields.length} fields — drafting with cloud Gemini${docsCache.length ? ` + ${docsCache.length} document(s)` : ''}…</span>`;
+          $('.fc-drafts').prepend(card);
+          let done = false;
+          for (let attempt = 0; attempt < 2 && !done; attempt++) {
+            try { const { flow, ms } = await draftFromForm({ form, docs: docsCache }); card.remove(); draftCard(flow, `· ${form.path} · ${ms} ms`); done = true; }
+            catch (err) { if (attempt) card.innerHTML += `<div class="bp6-text-danger">${esc(err.message)}</div>`; }
+          }
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]); // 4 drafts in parallel
+      progress(`Drafted Flow Cards for <b>${d.forms.length}</b> form(s) — review and save the ones you want.`);
     } else if (r.type === 'recording') {
       stopPolling(); recording = d.recording;
       progress(`Recorded <b>${recording?.steps?.length || 0}</b> steps in the app. Now answer a few questions below.`);

@@ -5,7 +5,7 @@ if (typeof document !== 'undefined' && !document.getElementById('flowpilot-drive
 
 let active = null;
 
-export function spotlight(el, { title = '', text = '', buttons = false } = {}) {
+export function spotlight(el, { title = '', text = '', buttons = false, side = 'bottom', align = 'start' } = {}) {
   clear();
   active = driver({
     animate: true,
@@ -16,7 +16,7 @@ export function spotlight(el, { title = '', text = '', buttons = false } = {}) {
     popoverClass: 'fp-popover',
     showButtons: buttons ? ['close'] : [],
   });
-  active.highlight({ element: el, popover: title || text ? { title, description: text, side: 'bottom', align: 'start' } : undefined });
+  active.highlight({ element: el, popover: title || text ? { title, description: text, side, align } : undefined });
 }
 
 /** Step-by-step guided tour (guide-only mode): user fills each field themselves. */

@@ -17,8 +17,15 @@ const MODES = {
 };
 
 function sessionIdFromUrl() {
-  const u = new URL(location.href);
-  return u.searchParams.get('fp_session') || (location.hash.match(/[?&#]fp_session=([a-z0-9]+)/) || [])[1] || null;
+  // SPAs often rewrite the URL on boot (Odoo turns /odoo?x=… into /odoo/discuss), so also look at the
+  // URL this page was originally navigated to.
+  const nav = performance.getEntriesByType?.('navigation')?.[0]?.name;
+  for (const href of [location.href, nav].filter(Boolean)) {
+    const u = new URL(href);
+    const id = u.searchParams.get('fp_session') || (u.hash.match(/[?&#]fp_session=([a-z0-9]+)/) || [])[1];
+    if (id) return id;
+  }
+  return null;
 }
 
 export async function resumeTeachSession(fp) {

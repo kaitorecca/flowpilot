@@ -135,7 +135,16 @@ export async function fillField(el, value, field = {}) {
     nativeSet(el, v);
   }
   el.dispatchEvent(new Event('input', { bubbles: true }));
-  if (isCombobox(el)) return pickSuggestion(el, field.optionLabel || v);
+  if (isCombobox(el)) {
+    // Pick from the suggestion list, then make sure the app kept it (some re-render right after).
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt) { el.focus(); nativeSet(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); }
+      const ok = await pickSuggestion(el, field.optionLabel || v);
+      await sleep(400);
+      if (ok && el.value) return true;
+    }
+    return false;
+  }
   el.dispatchEvent(new Event('change', { bubbles: true }));
   el.blur();
   return true;
@@ -144,14 +153,14 @@ export async function fillField(el, value, field = {}) {
 async function pickSuggestion(el, wanted) {
   const doc = el.ownerDocument;
   const want = String(wanted).toLowerCase();
-  for (let i = 0; i < 25; i++) {
-    await sleep(120);
+  for (let i = 0; i < 64; i++) { // suggestions come from the server: allow ~8 s on slow links
+    await sleep(125);
     const opts = [...doc.querySelectorAll('[role="option"], [role="listbox"] li, .o-autocomplete--dropdown-item, .dropdown-menu .dropdown-item, .ui-menu-item')]
       .filter((o) => isVisible(o) && text(o) && !/search more|create and edit|start typing/i.test(text(o)));
     if (!opts.length) continue;
     const pick = opts.find((o) => text(o).toLowerCase() === want) || opts.find((o) => text(o).toLowerCase().startsWith(want))
       || opts.find((o) => text(o).toLowerCase().includes(want)) || null;
-    if (!pick) break;
+    if (!pick) continue; // the list often renders in two passes (placeholder first): keep waiting
     (pick.querySelector('a, button') || pick).dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     (pick.querySelector('a, button') || pick).click();
     await sleep(150);

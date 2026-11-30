@@ -65,7 +65,10 @@ function tabBrowser(st) {
  * @returns {Promise<{ forms: object[], visited: number, skipped: string[], siteMap: object[], mode: string }>}
  */
 export async function scanSite({ flows = [], onProgress = () => {}, maxPages = 40, resume = null }) {
-  const st = resume || { root: location.href.split('#')[0], covered: flows.flatMap((f) => (f.nav || []).map((n) => n.selector)), queue: null, seen: [], forms: [], siteMap: [], skipped: [], visited: 0, mode: null, current: null };
+  // The app's own sessionStorage (e.g. Odoo's current action) is restored afterwards: visiting dozens of
+  // screens in the app tab must not leave the app in a state it cannot boot from.
+  const hostSession = () => Object.fromEntries(Object.keys(sessionStorage).filter((k) => !k.startsWith('flowpilot.')).map((k) => [k, sessionStorage.getItem(k)]));
+  const st = resume || { hostSession: hostSession(), root: location.href.split('#')[0], covered: flows.flatMap((f) => (f.nav || []).map((n) => n.selector)), queue: null, seen: [], forms: [], siteMap: [], skipped: [], visited: 0, mode: null, current: null };
   sessionStorage.removeItem(STATE_KEY);
   let b = st.mode === 'tab' ? tabBrowser(st) : frameBrowser();
   try {
@@ -148,6 +151,10 @@ export async function scanSite({ flows = [], onProgress = () => {}, maxPages = 4
     }
   } finally {
     b.close();
+    if (st.mode === 'tab' && st.hostSession) {
+      for (const k of Object.keys(sessionStorage)) if (!k.startsWith('flowpilot.')) sessionStorage.removeItem(k);
+      for (const [k, v] of Object.entries(st.hostSession)) sessionStorage.setItem(k, v);
+    }
   }
   audit('scan', { visited: st.visited, forms: st.forms.length, skipped: st.skipped.length, menu: st.siteMap.length, mode: st.mode });
   return { forms: st.forms, visited: st.visited, skipped: st.skipped, siteMap: st.siteMap, mode: st.mode };

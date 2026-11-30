@@ -18,8 +18,12 @@ if (!document.getElementById('flowpilot-css')) {
   const st = document.createElement('style'); st.id = 'flowpilot-css'; st.textContent = css; document.head.appendChild(st);
 }
 
-const script = document.currentScript || document.querySelector('script[data-tenant]');
-const tenant = script?.dataset.tenant || 'default';
+// Config: data-* on the <script> tag, or <meta name="flowpilot:tenant|user|admin"> for hosts whose bundler
+// rewrites script tags (e.g. the Vite-built Acme demo).
+const tag = document.currentScript || document.querySelector('script[data-tenant]');
+const meta = (k) => document.querySelector(`meta[name="flowpilot:${k}"]`)?.content;
+const script = { dataset: { tenant: tag?.dataset.tenant || meta('tenant'), user: tag?.dataset.user || meta('user'), admin: tag?.dataset.admin || meta('admin') } };
+const tenant = script.dataset.tenant || 'default';
 const ORIGIN = new URL(import.meta.url).origin;
 const mapKey = `flowpilot.sitemap.${tenant}`;
 
