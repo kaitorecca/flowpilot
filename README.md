@@ -7,18 +7,12 @@ FlowPilot opens the right screen, pre-fills the form with **the company's own bu
 missing, and waits for the employee to press **Save / Submit**. Daily requests run **on the employee's device with
 Gemini Nano** through **Firebase AI Logic hybrid inference**; the cloud is an optional, sponsored fallback.
 
-| | |
-|---|---|
-| **Live demo app** (fictional Acme ERP) | https://flowpilot-hybrid-11294530.web.app |
-| **Admin console** | https://flowpilot-hybrid-11294530.web.app/admin.html |
-| **Demo video** | see the Devpost submission |
-| Built for | **#BuildHybridAI 2026** — Firebase AI Logic, on-device + cloud |
+Built for **#BuildHybridAI 2026** — Firebase AI Logic, on-device + cloud 
 
 ### For judges — testing instructions
 
-1. **Employee experience:** open the [demo app](https://flowpilot-hybrid-11294530.web.app) in desktop Chrome, click **Ask FlowPilot** and try the prompts in [Try it](#try-it). With Gemini Nano available you'll see the green **on-device** badge; otherwise the tenant policy *Sponsor everyone* answers from the cloud (**cloud** badge).
-2. **Admin console:** open the [console](https://flowpilot-hybrid-11294530.web.app/admin.html) and sign in with the test account
-   **username `judge@example.com` / password `FlowPilot-Judge-2026`** (a demo-only account).
+1. **Employee experience:** open the in desktop Chrome, click **Ask FlowPilot** and try the prompts in [Try it](#try-it). With Gemini Nano available you'll see the green **on-device** badge; otherwise the tenant policy *Sponsor everyone* answers from the cloud (**cloud** badge).
+2. **Admin console:** open the [console] and sign in with the test account
    In the **Acme demo** tenant you can view the generated embed line and allowed domains, change the policy, upload a document, create a **teaching session** (scan / live teaching / record + interview), review drafted Flow Cards, usage and the audit log.
 3. **Odoo:** the Odoo integration test is shown in the video and screenshots. The Odoo server is **not hosted** for judging, because it would need a server running at all times. The *Odoo demo* tenant in the console keeps the Flow Cards learned from the Odoo scan (read-only view); teaching sessions there need a running Odoo, so use the Acme demo tenant. Everything above runs on the two Firebase Hosting pages, which have stable URLs. To reproduce the Odoo test locally, see [`examples/odoo`](examples/odoo/docker-compose.yml) and [`scripts/inject-proxy.mjs`](scripts/inject-proxy.mjs).
 4. **Enable Gemini Nano** (optional, recommended): Chrome 139+ desktop, ≥ 20 GB free disk, `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` → *Enabled*, restart, then press **Enable on-device AI** in the widget (one-time model download).
