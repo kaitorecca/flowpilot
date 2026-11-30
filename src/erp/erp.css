@@ -1,0 +1,118 @@
+/* Acme ERP demo — Blueprint.js (v6) look, CSS-only (no React). */
+@import "@blueprintjs/core/lib/css/blueprint.css";
+@import "@blueprintjs/icons/lib/css/blueprint-icons.css";
+
+:root {
+  --erp-bg: #f6f7f9;          /* Blueprint light-gray5 */
+  --erp-panel: #ffffff;
+  --erp-ink: #1c2127;         /* dark-gray1 */
+  --erp-muted: #5f6b7c;       /* gray1 */
+  --erp-line: #dce0e5;        /* light-gray3 */
+  --erp-hover: #edeff2;
+  --erp-primary: #2d72d2;     /* blue3 */
+  --erp-primary-bg: #2d72d21a;
+  --erp-nav: #252a31;         /* dark-gray3 */
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--erp-bg); color: var(--erp-ink); }
+
+/* ---------- navbar ---------- */
+.erp-navbar { position: sticky; top: 0; z-index: 20; background: var(--erp-nav); padding: 0 16px; }
+.erp-brand { font-weight: 600; display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.erp-brand .bp6-icon { color: #4c90f0; }
+.erp-org { font-size: 13px; }
+
+/* ---------- sidebar: Blueprint Tree look on <details>/<summary> ---------- */
+.layout { display: flex; min-height: calc(100vh - 50px); background: linear-gradient(to right, #fff 259px, var(--erp-line) 259px 260px, transparent 260px); }
+.sidebar { width: 260px; flex-shrink: 0; background: var(--erp-panel); border-right: 1px solid var(--erp-line); align-self: flex-start; padding: 8px 6px; overflow-y: auto;
+  position: sticky; top: 50px; height: calc(100vh - 50px); }
+.sidebar { scrollbar-width: thin; scrollbar-color: #c5cbd3 transparent; }
+.sidebar summary, .sidebar a { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 8px; border-radius: 2px;
+  color: var(--erp-ink); text-decoration: none; cursor: pointer; user-select: none; font-size: 14px; }
+.sidebar summary { list-style: none; }
+.sidebar summary::-webkit-details-marker { display: none; }
+.sidebar summary:hover, .sidebar a:hover { background: var(--erp-hover); text-decoration: none; color: var(--erp-ink); }
+.sidebar .caret { color: var(--erp-muted); transition: transform .15s; font-size: 14px; }
+.sidebar details[open] > summary > .caret { transform: rotate(90deg); }
+.sidebar .fp-menu-icon { color: var(--erp-muted); }
+.sidebar > a { padding-left: 29px; }                     /* align with top-level folders */
+.sidebar details details > summary { padding-left: 29px; }
+.sidebar details details details > summary { padding-left: 50px; }
+.sidebar details > a { padding-left: 52px; }
+.sidebar details details > a { padding-left: 73px; }
+.sidebar details details details > a { padding-left: 94px; }
+.sidebar a.active { background: var(--erp-primary); color: #fff; }
+.sidebar a.active .bp6-icon { color: #fff; }
+
+/* ---------- content ---------- */
+.main { flex: 1; padding: 16px 28px 80px; min-width: 0; }
+.bp6-breadcrumbs { height: 26px; margin-bottom: 4px; }
+.bp6-breadcrumb { font-size: 13px; }
+.erp-title { display: flex; align-items: center; gap: 8px; margin: 2px 0 16px; }
+.erp-title .bp6-icon { color: var(--erp-primary); }
+.erp-form, .erp-admin { max-width: 900px; padding: 20px 24px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.grid .full { grid-column: 1 / -1; }
+.bp6-form-group { margin-bottom: 14px; }
+.bp6-label { font-weight: 600; }
+.erp-err { margin-top: 4px; }
+.erp-err[hidden] { display: none; }
+.erp-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--erp-line); margin: 8px -24px -20px; padding: 12px 24px; background: #fbfbfc; }
+.erp-table-card { padding: 0; overflow: hidden; max-width: 1100px; }
+.erp-table-card table { width: 100%; }
+.erp-welcome { max-width: 1100px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; }
+.erp-welcome > .bp6-icon { margin-top: 2px; }
+.erp-welcome h5 { margin: 0 0 4px; }
+.erp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 1100px; margin-bottom: 20px; }
+.erp-kpi { padding: 14px 16px; }
+.erp-kpi-head { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.erp-kpi-head .bp6-icon { color: var(--erp-muted); }
+.erp-kpi-value { font-size: 28px; font-weight: 600; margin: 4px 0 6px; }
+.erp-section-title { margin: 0 0 10px; }
+
+.erp-toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.erp-toast.show { opacity: 1; }
+
+.erp-admin [hidden] { display: none !important; }
+/* ---------- host theme for the embedded FlowPilot admin ----------
+   The plugin renders plain HTML; the host app skins it to match its own design system. */
+.erp-admin { padding: 0; overflow: hidden; }
+.erp-admin .fpa section { border: 0; border-bottom: 1px solid var(--erp-line); margin: 0; padding: 16px 24px 18px; }
+.erp-admin .fpa section:last-child { border-bottom: 0; }
+.erp-admin .fpa h2 { font-size: 16px; font-weight: 600; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.erp-admin .fpa-muted { color: var(--erp-muted); }
+.erp-admin .fpa-tag { background: var(--erp-primary-bg); color: #215db0; border-radius: 2px; font-size: 12px; font-weight: 500; padding: 1px 6px; }
+.erp-admin .fpa-live { border: 0; border-left: 3px solid var(--erp-primary); background: #f5f9ff; border-radius: 0; }
+.erp-admin input[type="text"], .erp-admin input[type="number"], .erp-admin input:not([type]), .erp-admin select, .erp-admin textarea {
+  height: 30px; padding: 0 10px; border: 0; border-radius: 2px; background: #fff; font: inherit; color: var(--erp-ink);
+  box-shadow: inset 0 0 0 1px #11141833, inset 0 1px 1px #1114184d; outline: none; }
+.erp-admin input:focus, .erp-admin select:focus { box-shadow: inset 0 0 0 1px var(--erp-primary), 0 0 0 2px #2d72d24d; }
+.erp-admin .fpa-row label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+.erp-admin .fpa-radio, .erp-admin .fpa-check { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; font-size: 14px; }
+.erp-admin input[type="radio"], .erp-admin input[type="checkbox"] { accent-color: var(--erp-primary); width: 15px; height: 15px; margin: 0; flex-shrink: 0; transform: translateY(2px); }
+.erp-admin button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 5px 12px; border: 0; border-radius: 2px; font: inherit; font-size: 14px; cursor: pointer;
+  background: #f6f7f9; color: var(--erp-ink); box-shadow: inset 0 0 0 1px #11141833, 0 1px 2px #11141814; }
+.erp-admin button:hover { background: #edeff2; }
+.erp-admin button.primary { background: var(--erp-primary); color: #fff; box-shadow: inset 0 0 0 1px #11141833, 0 1px 2px #11141833; }
+.erp-admin button.primary:hover { background: #215db0; }
+.erp-admin button:disabled { opacity: .5; cursor: not-allowed; }
+.erp-admin table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.erp-admin th { text-align: left; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--erp-line); }
+.erp-admin td { padding: 8px 10px; border-bottom: 1px solid var(--erp-line); vertical-align: top; }
+.erp-admin tbody tr:nth-child(odd) td { background: #f6f7f94d; }
+.erp-admin .fpa-bar { background: #dce0e5; border-radius: 2px; height: 8px; }
+.erp-admin .fpa-bar span { background: #238551; }
+.erp-admin .fpa-draft, .erp-admin .fpa-chat { border: 0; border-radius: 4px; box-shadow: 0 0 0 1px #11141826, 0 1px 1px #11141833; background: #fff; }
+.erp-admin .fpa-preview { background: #1c2127; color: #d3d8de; border-radius: 4px; }
+.erp-admin .fpa-ai { background: #edeff2; border-radius: 4px; }
+.erp-admin .fpa-expert { background: #d4e5fa; border-radius: 4px; }
+.erp-admin input[type="file"] { font-size: 13px; color: var(--erp-muted); }
+.erp-admin input[type="file"]::file-selector-button { font: inherit; font-size: 14px; color: var(--erp-ink); margin-right: 10px; padding: 5px 12px; min-height: 30px; border: 0; border-radius: 2px; cursor: pointer;
+  background: #f6f7f9; box-shadow: inset 0 0 0 1px #11141833, 0 1px 2px #11141814; }
+.erp-admin .fpa-import { flex-direction: row !important; align-items: center; gap: 8px !important; font-weight: 400 !important; flex: 0 1 auto !important; }
+
+@media (max-width: 760px) {
+  .sidebar { display: none; }
+  .grid, .erp-kpis { grid-template-columns: 1fr; }
+  .main { padding: 12px 16px 80px; }
+}

@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sample invoice</title>
+<style>
+body{margin:0;background:#e9ecef;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:#1d232b}
+.inv{width:760px;margin:24px auto;background:#fff;padding:36px 44px;box-shadow:0 2px 10px #0002;position:relative}
+h1{margin:0;font-size:30px;letter-spacing:2px;color:#22427a}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #22427a;padding-bottom:14px}
+.co b{font-size:18px}.meta td{padding:2px 0 2px 14px}
+table.items{width:100%;border-collapse:collapse;margin:22px 0}
+table.items th{background:#22427a;color:#fff;text-align:left;padding:8px}
+table.items td{padding:9px 8px;border-bottom:1px solid #d9dee5}
+.r{text-align:right}.tot td{padding:5px 8px}.tot .grand td{font-size:18px;font-weight:700;border-top:2px solid #22427a}
+.stamp{position:absolute;right:40px;bottom:30px;color:#c0392b;border:2px solid #c0392b;padding:4px 10px;transform:rotate(-8deg);font-weight:700;opacity:.75}
+.note{font-size:12px;color:#5b6573;margin-top:18px}
+</style></head><body><div class="inv" id="invoice">
+<div class="top"><div class="co"><b>Nimbus Cloudworks, Inc.</b><br>500 Congress Ave, Suite 1200<br>Austin, TX 78701<br>EIN: 00-0000000 (sample)</div>
+<div><h1>INVOICE</h1><table class="meta"><tr><td>Invoice no.</td><td><b>NB-2026-0457</b></td></tr><tr><td>Invoice date</td><td><b>2026-11-25</b></td></tr><tr><td>Customer</td><td>Acme Corp, Seattle, WA</td></tr></table></div></div>
+<p><b>Bill to:</b> Acme Corp — Engineering Department (Project Delivery)</p>
+<table class="items"><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price (USD)</th><th class="r">Amount (USD)</th></tr></thead><tbody>
+<tr><td>Outsourced software development – November 2026 (Delivery project)</td><td class="r">1</td><td class="r">10,000.00</td><td class="r">10,000.00</td></tr>
+<tr><td>QA testing services</td><td class="r">1</td><td class="r">2,500.00</td><td class="r">2,500.00</td></tr>
+</tbody></table>
+<table class="tot" style="margin-left:auto"><tr><td>Subtotal (before tax)</td><td class="r">$12,500.00</td></tr><tr><td>Sales tax (0% – services exempt)</td><td class="r">$0.00</td></tr><tr class="grand"><td>Total due</td><td class="r">$12,500.00</td></tr></table>
+<p class="note">Terms: Net 30 · Payment by ACH or wire transfer. Fictional sample document for the FlowPilot demo.</p>
+<div class="stamp">SAMPLE</div></div></body></html>

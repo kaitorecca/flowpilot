@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlowPilot Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/src/console/console.css" />
+</head>
+<body>
+  <header class="bp6-navbar fc-navbar">
+    <div class="bp6-navbar-group bp6-align-left">
+      <div class="bp6-navbar-heading fc-brand"><span class="fc-logo" aria-hidden="true"></span>flowpilot <span>console</span></div>
+    </div>
+    <div class="bp6-navbar-group bp6-align-right">
+      <div class="fc-account" hidden>
+        <button class="fc-avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account"></button>
+        <div class="fc-popover fc-account-menu" role="menu" hidden>
+          <div class="fc-account-head"><span class="fc-avatar fc-avatar-lg" aria-hidden="true"></span><div><b class="fc-account-name"></b><small class="fc-account-email"></small></div></div>
+          <button class="fc-menu-row fc-signout" role="menuitem"><span class="bp6-icon bp6-icon-standard bp6-icon-log-out"></span>Sign out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="fc-main" class="fc-main"><div class="bp6-spinner"></div></main>
+  <div class="fc-toast" id="fc-toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/console/console.js"></script>
+</body>
+</html>

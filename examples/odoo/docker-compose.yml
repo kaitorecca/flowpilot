@@ -1,0 +1,25 @@
+# Integration test: FlowPilot on Odoo Community (open-source ERP), local only, demo data.
+#   docker compose -f examples/odoo/docker-compose.yml up -d
+#   node scripts/inject-proxy.mjs --target http://localhost:8069 --port 8070 --tenant odoo-demo --user "Mitchell Admin"
+#   open http://localhost:8070  (login admin / admin)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo   # local throwaway test database only
+      POSTGRES_DB: postgres
+    volumes: [odoo-db:/var/lib/postgresql/data]
+  odoo:
+    image: odoo:18
+    depends_on: [db]
+    ports: ["127.0.0.1:8069:8069"]
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    command: ["odoo", "-d", "flowpilot", "-i", "base,sale_management,purchase,account,stock,hr_holidays,fleet", "--db-filter=^flowpilot$"]
+    volumes: [odoo-data:/var/lib/odoo]
+volumes:
+  odoo-db:
+  odoo-data:

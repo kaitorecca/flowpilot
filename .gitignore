@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+.firebase/
+*.log
+
+# local-only assets
+*.mp3
+*.mp4

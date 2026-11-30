@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acme ERP</title>
+  <link rel="stylesheet" href="/src/erp/erp.css" />
+</head>
+<body>
+  <header class="bp6-navbar bp6-dark erp-navbar">
+    <div class="bp6-navbar-group bp6-align-left">
+      <div class="bp6-navbar-heading erp-brand"><span class="bp6-icon bp6-icon-standard bp6-icon-cube" aria-hidden="true"></span> Acme ERP</div>
+      <span class="bp6-tag bp6-minimal bp6-intent-warning">DEMO · fictional data</span>
+    </div>
+    <div class="bp6-navbar-group bp6-align-right">
+      <span class="bp6-text-muted erp-org">Acme Corp · Seattle, WA</span>
+      <span class="bp6-navbar-divider"></span>
+      <button type="button" class="bp6-button bp6-minimal" aria-label="Notifications"><span class="bp6-icon bp6-icon-standard bp6-icon-notifications" aria-hidden="true"></span></button>
+      <button type="button" class="bp6-button bp6-minimal"><span class="bp6-icon bp6-icon-standard bp6-icon-user" aria-hidden="true"></span><span class="bp6-button-text">Jordan Miller · Sales</span></button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Main menu"></nav>
+    <main id="main" class="main"></main>
+  </div>
+  <div id="toast" class="erp-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/erp/app.js"></script>
+  <!-- FlowPilot: the only line a site owner adds -->
+  <script type="module" src="/src/flowpilot/embed.js" data-tenant="acme-demo" data-user="Jordan Miller" data-admin="true"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+rules_version = '2';
+// FlowPilot tenant store. Admins (Google sign-in, verified email listed in tenants/{t}.admins) manage
+// configuration in the console; embedded widgets only read the tenant config and append metadata.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function isAdmin(t) {
+      return signedIn() && request.auth.token.email in get(/databases/$(database)/documents/tenants/$(t)).data.admins;
+    }
+    function counters() {
+      return request.resource.data.keys().hasOnly(['on_device', 'in_cloud', 'msOnDevice', 'msCloud']);
+    }
+
+    match /tenants/{t} {
+      allow get: if resource == null || isAdmin(t);                  // admins only (holds admin emails)
+      allow list: if signedIn() && request.auth.token.email in resource.data.admins;
+      allow create: if signedIn() && t.matches('^[a-z0-9-]{3,40}$')
+        && request.resource.data.admins == [request.auth.token.email];
+      allow update: if isAdmin(t) && request.resource.data.admins == resource.data.admins;
+      allow delete: if isAdmin(t);
+
+      // What embedded widgets read: flows, policy, site map, allowed domains — no personal data.
+      match /public/{d} { allow read: if true; allow write: if isAdmin(t); }
+
+      match /docs/{d} { allow read, write: if isAdmin(t); }
+
+      // Teaching sessions: only an admin creates one (random, unguessable id + expiry). The app tab
+      // that opens the session link can read it while it is open and post results; nobody else can teach.
+      match /sessions/{sid} {
+        function live() { return resource.data.status == 'open' && resource.data.expiresAt > request.time.toMillis(); }
+        allow create: if isAdmin(t) && request.resource.data.status == 'open'
+          && request.resource.data.expiresAt <= request.time.toMillis() + 8 * 3600 * 1000;
+        allow get: if isAdmin(t) || live();
+        allow list, update, delete: if isAdmin(t);
+        match /results/{r} {
+          allow read: if isAdmin(t);
+          allow create: if get(/databases/$(database)/documents/tenants/$(t)/sessions/$(sid)).data.status == 'open'
+            && get(/databases/$(database)/documents/tenants/$(t)/sessions/$(sid)).data.expiresAt > request.time.toMillis()
+            && request.resource.data.keys().hasOnly(['type', 'payload', 'at'])
+            && request.resource.data.type in ['scan-result', 'recording', 'teach-drafts', 'progress', 'error']
+            && request.resource.data.payload is string && request.resource.data.payload.size() < 900000;
+        }
+      }
+
+      match /usage/{day} {
+        allow read: if isAdmin(t);
+        allow create, update: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && counters();
+      }
+
+      match /audit/{a} {
+        allow read: if isAdmin(t);
+        allow create: if request.resource.data.keys().hasOnly(['event', 'at', 'origin', 'meta'])
+          && request.resource.data.event is string && request.resource.data.event.size() < 40
+          && request.resource.data.meta is string && request.resource.data.meta.size() <= 500;
+      }
+    }
+  }
+}
